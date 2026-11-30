@@ -141,6 +141,12 @@ Wikipedia,w,https://en.wikipedia.org/wiki/Special:Search?search=%s
                 searchTerm = query.substring(spaceIndex + 1).trim();
             }
 
+            // go x, go/x or go/ x: straight to the go.fuzzylogic.page short link (one word, slashes kept);
+            // "go" alone opens the link root; "go" followed by several words stays an ordinary search
+            const go = query.match(/^go(?:\/\s*|\s+)(\S+)$/i);
+            if (go) { window.location.href = 'https://go.fuzzylogic.page/' + go[1]; return; }
+            if (/^go\/?$/i.test(query)) { window.location.href = 'https://go.fuzzylogic.page/'; return; }
+
             let targetUrl = engines[shortcut.toLowerCase()];
 
             if (targetUrl) {
@@ -170,3 +176,4 @@ Wikipedia,w,https://en.wikipedia.org/wiki/Special:Search?search=%s
     </script>
 </body>
 </html>
+
