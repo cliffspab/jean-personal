@@ -1,119 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>fuzzylogic terminal</title>
-    <style>
-        :root {
-            --bg: #0d0d0d;
-            --text: #00ff41; /* Matrix/Terminal Green */
-            --dim: #333333;
-        }
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: 'Courier New', Courier, monospace;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start; 
-            padding-top: 25vh;
-            min-height: 100vh;
-            overflow: hidden;
-            box-sizing: border-box;
-        }
-        .container {
-            width: 100%;
-            max-width: 600px;
-            text-align: center;
-            padding: 0 20px;
-            box-sizing: border-box;
-        }
-        h1 {
-            font-size: 2.5rem;
-            font-weight: normal;
-            margin-bottom: 2rem;
-            letter-spacing: 2px;
-        }
-        h1 span {
-            opacity: 0.4;
-        }
-        input {
-            width: 100%;
-            background: transparent;
-            border: none;
-            border-bottom: 2px solid var(--dim);
-            color: var(--text);
-            font-size: 1.5rem;
-            font-family: inherit;
-            padding: 10px 0;
-            text-align: center;
-            outline: none;
-            transition: border-color 0.3s ease;
-        }
-        input:focus {
-            border-bottom: 2px solid var(--text);
-        }
-        .tools {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            opacity: 0.2;
-            transition: opacity 0.3s;
-            display: flex;
-            gap: 10px; 
-        }
-        .tools:hover {
-            opacity: 1;
-        }
-        .tools a {
-            color: var(--text);
-            text-decoration: none;
-            font-size: 1.2rem;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="container">
-        <h1>fuzzy<span>logic</span></h1>
-        <input type="text" id="cmd" autocomplete="off" spellcheck="false" autofocus placeholder="waiting for command...">
-    </div>
-
-    <div class="tools">
-        <a href="https://github.com/cliffspab/jean-personal/edit/master/index.html" target="_blank" title="Edit on GitHub">[🐙]</a>
-        <a href="JeanConverter.html" title="Open Converter">[🔧]</a>
-    </div>
-
     <script>
         // 1. DATA SOURCE
+        const G = "https://www.google" + ".com/search?";
+        const CSE = "https://cse.google" + ".com/cse?";
+        const YT = "https://www.youtube" + ".com/results?";
+        const CWS = "chromewebstore.google" + ".com";
+        const EDGE = "microsoftedge.microsoft" + ".com/addons/detail";
+        const PLAY = "https://play.google" + ".com/store/search?q=%s";
+        const BRAVE = "https://search.brave" + ".com/search?q=%s";
+        const FB = "https://www.facebook" + ".com/search/top/?q=%s";
+        const FF = "https://addons.mozilla" + ".org/en-US/firefox/search/?q=%s";
+        const G2A = "https://www.g2a" + ".com/search?query=%s";
+        const CLOUD = "https://cloudsearch.google" + ".com/cloudsearch/search?authuser=0&q=%s";
+        const WIKI = "https://en.wikipedia" + ".org/wiki/Special:Search?search=%s";
+        const GO_ROOT = "https://go.fuzzylogic" + ".page/";
+
         const rawJean = `
-Goog,g,https://google.com/search?hl=en&safe=off&num=50&pws=0&q=%s&oq=test&sourceid=chrome&ie=UTF-8
-Cracked,zz,https://cse.google.com/cse?cx=f8a43638082e49c2d#gsc.tab=0&gsc.q=%s&ie=UTF-8&gsc.sort=
-GitHub,gh,https://google.com/search?hl=en&safe=off&num=50&pws=0&q=site:github.com+%s&ie=UTF-8
-Greasyfork,gf,https://google.com/search?hl=en&safe=off&num=50&pws=0&q=site:greasyfork.org+%s&ie=UTF-8
-Reddit,r,https://google.com/search?hl=en&safe=off&num=50&pws=0&q=site:reddit.com+%s&ie=UTF-8
-PlayStore,pl,https://play.google.com/store/search?q=%s&ie=UTF-8
-brave,b,https://search.brave.com/search?q=%s&ie=UTF-8
-facebook,fb,https://www.facebook.com/search/top/?q=%s&ie=UTF-8&opensearch=1
-firefox-addons,fa,https://addons.mozilla.org/en-US/firefox/search/?q=%s&ie=UTF-8
-BangkokPost,bkp,https://www.google.com/search?hl=en&safe=off&num=50&pws=0&q=site:bangkokpost.com+%s&ie=UTF-8
-Chocolatey,choco,https://www.google.com/search?hl=en&safe=off&num=50&pws=0&q=site:chocolatey.org/packages+%s&ie=UTF-8
-Malwaretips,mal,https://www.google.com/search?hl=en&safe=off&num=50&pws=0&q=site:malwaretips.com+%s&ie=UTF-8
-softpedia,s,https://www.google.com/search?hl=en&safe=off&num=50&pws=0&q=site:softpedia.com+%s&ie=UTF-8
-faces,f,https://www.google.com/search?tbm=isch&q=%s&ie=UTF-8&ref=%opensearch&imgtype=face
-youtube,yt,https://www.youtube.com/results?search_query=%s&ie=UTF-8
-chromeextensions,e,https://www.google.com/search?gl=us&hl=en&safe=off&num=50&pws=0&q=site:chromewebstore.google.com+%s&ie=UTF-8
-G2A,g2a,https://www.g2a.com/search?query=%s&ie=UTF-8
-porn2,a2,https://www.google.com/search?hl=en&gl=us&safe=off&num=50&pws=0&udm=2&q=%s +porn|fuck|video|hd +-ladyboy+-shemale+-gay++intext:ass+intext:butt+intext:x+intext:anal
-edgeaddons,ea,https://www.google.com/search?hl=en&safe=off&num=50&pws=0&q=site:microsoftedge.microsoft.com/addons/search+%s&ie=UTF-8
-porn,a,https://www.google.com/search?hl=en&safe=off&num=50&pws=0&udm=2&q=%s&ie=UTF-8%20site:pornhub.com%20OR%20site:xvideos.com%20OR%20site:4kporn.xxx%20OR%20site:eporner.com%20OR%20site:sxyprn.com%20OR%20site:thethothub.com%20OR%20site:videosection.com%20OR%20site:spankbang.com%20OR%20site:bigporn.com%20OR%20site:xfantazy.com%20OR%20site:camflow.tv%20OR%20site:pornkai.com%20OR%20site:cambro.tv%20OR%20site:redtube.com%20OR%20site:txxx.com%20OR%20site:motherless.com+anal%20+-ladyboy+-shemale+-gay
-porn-old,p,https://google.com/search?hl=en&safe=off&num=50&pws=0&q=%s&ie=UTF-8+anal+site:pornhub.com%20OR%20site:xvideos.com%20OR%20site:4kporn.xxx%20OR%20site:sxyprn.com%20OR%20site:videosection.com%20OR%20site:spankbang.com%20OR%20site:bigporn.com%20OR%20site:xfantazy.com%20OR%20site:camflow.tv%20OR%20site:pornkai.com%20OR%20site:cambro.tv%20OR%20site:redtube.com%20OR%20site:txxx.com%20OR%20site:motherless.com+%s&ie=UTF-8+-ladyboy+-shemale+-gay
-cloudsearch,c,https://cloudsearch.google.com/cloudsearch/search?authuser=0&q=%s&ie=UTF-8&it=1609926023312&iq=false
-Wikipedia,w,https://en.wikipedia.org/wiki/Special:Search?search=%s
+Goog,g,${G}q=%s&hl=en&gl=us&safe=off
+AI,ai,${G}q=%s&hl=en&gl=us&safe=off&udm=50
+Cracked,zz,${CSE}cx=f8a43638082e49c2d#gsc.tab=0&gsc.q=%s
+GitHub,gh,${G}q=site:github.com+%s&udm=14&hl=en&gl=us&safe=off
+Greasyfork,gf,${G}q=site:greasyfork.org+%s&udm=14&hl=en&gl=us&safe=off
+Reddit,r,${G}q=site:reddit.com+%s&udm=14&hl=en&gl=us&safe=off
+PlayStore,pl,${PLAY}
+brave,b,${BRAVE}
+facebook,fb,${FB}
+firefox-addons,fa,${FF}
+BangkokPost,bkp,${G}q=site:bangkokpost.com+%s&udm=14&hl=en&gl=us&safe=off
+Chocolatey,choco,${G}q=site:chocolatey.org/packages+%s&udm=14&hl=en&gl=us&safe=off
+Malwaretips,mal,${G}q=site:malwaretips.com+%s&udm=14&hl=en&gl=us&safe=off
+softpedia,s,${G}q=site:softpedia.com+%s&udm=14&hl=en&gl=us&safe=off
+faces,f,${G}tbm=isch&q=%s&hl=en&gl=us&imgtype=face&safe=off
+youtube,yt,${YT}search_query=%s&hl=en&gl=us
+chromeextensions,e,${G}q=site:${CWS}+%s&udm=14&hl=en&gl=us&safe=off
+G2A,g2a,${G2A}
+edgeaddons,ea,${G}q=site:${EDGE}+%s&udm=14&hl=en&gl=us&safe=off
+cloudsearch,c,${CLOUD}
+Wikipedia,w,${WIKI}
         `;
 
         // 2. PARSE THE CSV
@@ -125,7 +47,7 @@ Wikipedia,w,https://en.wikipedia.org/wiki/Special:Search?search=%s
             }
         });
 
-        const defaultEngine = "https://google.com/search?hl=en&safe=off&num=50&pws=0&q=%s";
+        const defaultEngine = engines['g'];
 
         // 3. DISPATCHER LOGIC
         function executeCommand(query) {
@@ -144,8 +66,8 @@ Wikipedia,w,https://en.wikipedia.org/wiki/Special:Search?search=%s
             // go x, go/x or go/ x: straight to the go.fuzzylogic.page short link (one word, slashes kept);
             // "go" alone opens the link root; "go" followed by several words stays an ordinary search
             const go = query.match(/^go(?:\/\s*|\s+)(\S+)$/i);
-            if (go) { window.location.href = 'https://go.fuzzylogic.page/' + go[1]; return; }
-            if (/^go\/?$/i.test(query)) { window.location.href = 'https://go.fuzzylogic.page/'; return; }
+            if (go) { window.location.href = GO_ROOT + go[1]; return; }
+            if (/^go\/?$/i.test(query)) { window.location.href = GO_ROOT; return; }
 
             let targetUrl = engines[shortcut.toLowerCase()];
 
@@ -174,6 +96,3 @@ Wikipedia,w,https://en.wikipedia.org/wiki/Special:Search?search=%s
             });
         }
     </script>
-</body>
-</html>
-
