@@ -47,8 +47,8 @@ Wikipedia,w,${WIKI}
             }
         });
 
-        const defaultEngine = engines['g'];
-
+        const defaultEngine = G + "q=%s&hl=en&gl=us&safe=off";
+        
         // 3. DISPATCHER LOGIC
         function executeCommand(query) {
             if (!query) return;
