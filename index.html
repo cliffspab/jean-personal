@@ -1,20 +1,110 @@
-    <script>
-        // 1. DATA SOURCE
-        const G = "https://www.google" + ".com/search?";
-        const CSE = "https://cse.google" + ".com/cse?";
-        const YT = "https://www.youtube" + ".com/results?";
-        const CWS = "chromewebstore.google" + ".com";
-        const EDGE = "microsoftedge.microsoft" + ".com/addons/detail";
-        const PLAY = "https://play.google" + ".com/store/search?q=%s";
-        const BRAVE = "https://search.brave" + ".com/search?q=%s";
-        const FB = "https://www.facebook" + ".com/search/top/?q=%s";
-        const FF = "https://addons.mozilla" + ".org/en-US/firefox/search/?q=%s";
-        const G2A = "https://www.g2a" + ".com/search?query=%s";
-        const CLOUD = "https://cloudsearch.google" + ".com/cloudsearch/search?authuser=0&q=%s";
-        const WIKI = "https://en.wikipedia" + ".org/wiki/Special:Search?search=%s";
-        const GO_ROOT = "https://go.fuzzylogic" + ".page/";
 
-        const rawJean = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>fuzzylogic terminal</title>
+ <style>
+ :root {
+ --bg: #0d0d0d;
+ --text: #00ff41; /* Matrix/Terminal Green */
+ --dim: #333333;
+ }
+ body {
+ margin: 0;
+ padding: 0;
+ background-color: var(--bg);
+ color: var(--text);
+ font-family: 'Courier New', Courier, monospace;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: flex-start; 
+ padding-top: 25vh;
+ min-height: 100vh;
+ overflow: hidden;
+ box-sizing: border-box;
+ }
+ .container {
+ width: 100%;
+ max-width: 600px;
+ text-align: center;
+ padding: 0 20px;
+ box-sizing: border-box;
+ }
+ h1 {
+ font-size: 2.5rem;
+ font-weight: normal;
+ margin-bottom: 2rem;
+ letter-spacing: 2px;
+ }
+ h1 span {
+ opacity: 0.4;
+ }
+ input {
+ width: 100%;
+ background: transparent;
+ border: none;
+ border-bottom: 2px solid var(--dim);
+ color: var(--text);
+ font-size: 1.5rem;
+ font-family: inherit;
+ padding: 10px 0;
+ text-align: center;
+ outline: none;
+ transition: border-color 0.3s ease;
+ }
+ input:focus {
+ border-bottom: 2px solid var(--text);
+ }
+ .tools {
+ position: fixed;
+ bottom: 20px;
+ right: 20px;
+ opacity: 0.2;
+ transition: opacity 0.3s;
+ display: flex;
+ gap: 10px; 
+ }
+ .tools:hover {
+ opacity: 1;
+ }
+ .tools a {
+ color: var(--text);
+ text-decoration: none;
+ font-size: 1.2rem;
+ }
+ </style>
+</head>
+<body>
+
+ <div class="container">
+ <h1>fuzzy<span>logic</span></h1>
+ <input type="text" id="cmd" autocomplete="off" spellcheck="false" autofocus placeholder="waiting for command...">
+ </div>
+
+ <div class="tools">
+ <a href="https://github.com/cliffspab/jean-personal/edit/master/index.html" target="_blank" title="Edit on GitHub">[🐙]</a>
+ <a href="JeanConverter.html" title="Open Converter">[🔧]</a>
+ </div>
+<script>
+ // 1. DATA SOURCE
+ const G = "https://www.google" + ".com/search?";
+ const CSE = "https://cse.google" + ".com/cse?";
+ const YT = "https://www.youtube" + ".com/results?";
+ const CWS = "chromewebstore.google" + ".com";
+ const EDGE = "microsoftedge.microsoft" + ".com/addons/detail";
+ const PLAY = "https://play.google" + ".com/store/search?q=%s";
+ const BRAVE = "https://search.brave" + ".com/search?q=%s";
+ const FB = "https://www.facebook" + ".com/search/top/?q=%s";
+ const FF = "https://addons.mozilla" + ".org/en-US/firefox/search/?q=%s";
+ const G2A = "https://www.g2a" + ".com/search?query=%s";
+ const CLOUD = "https://cloudsearch.google" + ".com/cloudsearch/search?authuser=0&q=%s";
+ const WIKI = "https://en.wikipedia" + ".org/wiki/Special:Search?search=%s";
+ const GO_ROOT = "https://go.fuzzylogic" + ".page/";
+
+ const rawJean = `
 Goog,g,${G}q=%s&hl=en&gl=us&safe=off
 AI,ai,${G}q=%s&hl=en&gl=us&safe=off&udm=50
 Cracked,zz,${CSE}cx=f8a43638082e49c2d#gsc.tab=0&gsc.q=%s
@@ -36,63 +126,65 @@ G2A,g2a,${G2A}
 edgeaddons,ea,${G}q=site:${EDGE}+%s&udm=14&hl=en&gl=us&safe=off
 cloudsearch,c,${CLOUD}
 Wikipedia,w,${WIKI}
-        `;
+ `;
 
-        // 2. PARSE THE CSV
-        const engines = {};
-        rawJean.split('\n').forEach(line => {
-            const parts = line.trim().split(',');
-            if (parts.length >= 3) {
-                engines[parts[1].trim().toLowerCase()] = parts.slice(2).join(',').trim();
-            }
-        });
+ // 2. PARSE THE CSV
+ const engines = {};
+ rawJean.split('\n').forEach(line => {
+ const parts = line.trim().split(',');
+ if (parts.length >= 3) {
+ engines[parts[1].trim().toLowerCase()] = parts.slice(2).join(',').trim();
+ }
+ });
 
-        const defaultEngine = G + "q=%s&hl=en&gl=us&safe=off";
-        
-        // 3. DISPATCHER LOGIC
-        function executeCommand(query) {
-            if (!query) return;
-            query = query.trim();
-            const spaceIndex = query.indexOf(' ');
-            
-            let shortcut = query;
-            let searchTerm = "";
+ const defaultEngine = G + "q=%s&hl=en&gl=us&safe=off";
+ 
+ // 3. DISPATCHER LOGIC
+ function executeCommand(query) {
+ if (!query) return;
+ query = query.trim();
+ const spaceIndex = query.indexOf(' ');
+ 
+ let shortcut = query;
+ let searchTerm = "";
 
-            if (spaceIndex > -1) {
-                shortcut = query.substring(0, spaceIndex).trim();
-                searchTerm = query.substring(spaceIndex + 1).trim();
-            }
+ if (spaceIndex > -1) {
+ shortcut = query.substring(0, spaceIndex).trim();
+ searchTerm = query.substring(spaceIndex + 1).trim();
+ }
 
-            // go x, go/x or go/ x: straight to the go.fuzzylogic.page short link (one word, slashes kept);
-            // "go" alone opens the link root; "go" followed by several words stays an ordinary search
-            const go = query.match(/^go(?:\/\s*|\s+)(\S+)$/i);
-            if (go) { window.location.href = GO_ROOT + go[1]; return; }
-            if (/^go\/?$/i.test(query)) { window.location.href = GO_ROOT; return; }
+ // go x, go/x or go/ x: straight to the go.fuzzylogic.page short link (one word, slashes kept);
+ // "go" alone opens the link root; "go" followed by several words stays an ordinary search
+ const go = query.match(/^go(?:\/\s*|\s+)(\S+)$/i);
+ if (go) { window.location.href = GO_ROOT + go[1]; return; }
+ if (/^go\/?$/i.test(query)) { window.location.href = GO_ROOT; return; }
 
-            let targetUrl = engines[shortcut.toLowerCase()];
+ let targetUrl = engines[shortcut.toLowerCase()];
 
-            if (targetUrl) {
-                if (searchTerm) {
-                    window.location.href = targetUrl.replace('%s', encodeURIComponent(searchTerm));
-                } else {
-                    window.location.href = targetUrl.split('?')[0].split('/search')[0]; 
-                }
-            } else {
-                window.location.href = defaultEngine.replace('%s', encodeURIComponent(query));
-            }
-        }
+ if (targetUrl) {
+ if (searchTerm) {
+ window.location.href = targetUrl.replace('%s', encodeURIComponent(searchTerm));
+ } else {
+ window.location.href = targetUrl.split('?')[0].split('/search')[0]; 
+ }
+ } else {
+ window.location.href = defaultEngine.replace('%s', encodeURIComponent(query));
+ }
+ }
 
-        // 4. EXECUTION
-        const urlParams = new URLSearchParams(window.location.search);
+ // 4. EXECUTION
+ const urlParams = new URLSearchParams(window.location.search);
 
-        if (urlParams.has('q')) {
-            document.body.style.display = 'none'; 
-            executeCommand(urlParams.get('q'));
-        } else {
-            document.getElementById('cmd').addEventListener('keypress', function (e) {
-                if (e.key === 'Enter') {
-                    executeCommand(this.value);
-                }
-            });
-        }
-    </script>
+ if (urlParams.has('q')) {
+ document.body.style.display = 'none'; 
+ executeCommand(urlParams.get('q'));
+ } else {
+ document.getElementById('cmd').addEventListener('keypress', function (e) {
+ if (e.key === 'Enter') {
+ executeCommand(this.value);
+ }
+ });
+ }
+ </script>
+ </body>
+</html>
